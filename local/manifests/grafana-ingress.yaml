@@ -8,7 +8,7 @@ spec:
     - websecure
   tls: {}
   routes:
-    - match: Host(`CHANGE_ME_GRAFANA_HOSTNAME`)
+    - match: Host(`garden.homelab.bertbullough.com`)
       kind: Rule
       middlewares:
         - name: security-headers

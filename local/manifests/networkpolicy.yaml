@@ -32,7 +32,7 @@ spec:
     # NFS to Synology NAS
     - to:
         - ipBlock:
-            cidr: CHANGE_ME_NAS_IP_CIDR
+            cidr: 192.168.1.10/32
       ports:
         - protocol: TCP
           port: 2049
