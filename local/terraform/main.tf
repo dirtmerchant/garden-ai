@@ -55,6 +55,10 @@ resource "kubernetes_persistent_volume" "landing_zone_nfs" {
 }
 
 resource "kubernetes_manifest" "argocd_repo_credential" {
+  field_manager {
+    force_conflicts = true
+  }
+
   manifest = {
     apiVersion = "external-secrets.io/v1"
     kind       = "ExternalSecret"
@@ -88,19 +92,19 @@ resource "kubernetes_manifest" "argocd_repo_credential" {
       data = [
         {
           secretKey = "type"
-          remoteRef = { key = "op://Homelab/garden-ai-repo", property = "type" }
+          remoteRef = { key = "garden-ai-repo/type" }
         },
         {
           secretKey = "url"
-          remoteRef = { key = "op://Homelab/garden-ai-repo", property = "url" }
+          remoteRef = { key = "garden-ai-repo/url" }
         },
         {
           secretKey = "username"
-          remoteRef = { key = "op://Homelab/garden-ai-repo", property = "username" }
+          remoteRef = { key = "garden-ai-repo/username" }
         },
         {
           secretKey = "password"
-          remoteRef = { key = "op://Homelab/garden-ai-repo", property = "password" }
+          remoteRef = { key = "garden-ai-repo/password" }
         },
       ]
     }
