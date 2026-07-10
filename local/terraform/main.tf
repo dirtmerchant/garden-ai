@@ -88,19 +88,19 @@ resource "kubernetes_manifest" "argocd_repo_credential" {
       data = [
         {
           secretKey = "type"
-          remoteRef = { key = "garden-ai-repo", property = "type" }
+          remoteRef = { key = "op://Homelab/garden-ai-repo", property = "type" }
         },
         {
           secretKey = "url"
-          remoteRef = { key = "garden-ai-repo", property = "url" }
+          remoteRef = { key = "op://Homelab/garden-ai-repo", property = "url" }
         },
         {
           secretKey = "username"
-          remoteRef = { key = "garden-ai-repo", property = "username" }
+          remoteRef = { key = "op://Homelab/garden-ai-repo", property = "username" }
         },
         {
           secretKey = "password"
-          remoteRef = { key = "garden-ai-repo", property = "password" }
+          remoteRef = { key = "op://Homelab/garden-ai-repo", property = "password" }
         },
       ]
     }
