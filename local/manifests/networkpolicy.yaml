@@ -18,6 +18,9 @@ spec:
         - podSelector:
             matchLabels:
               app: ingest
+        - podSelector:
+            matchLabels:
+              app: init-minio
       ports:
         - protocol: TCP
           port: 9000
@@ -70,6 +73,9 @@ spec:
         - podSelector:
             matchLabels:
               app: grafana
+        - podSelector:
+            matchLabels:
+              app: init-postgres
       ports:
         - protocol: TCP
           port: 5432
