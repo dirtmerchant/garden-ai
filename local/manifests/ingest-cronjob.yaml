@@ -47,6 +47,8 @@ spec:
                 capabilities:
                   drop: [ALL]
               env:
+                - name: HOME
+                  value: /tmp
                 - name: MINIO_ROOT_USER
                   valueFrom:
                     secretKeyRef:
