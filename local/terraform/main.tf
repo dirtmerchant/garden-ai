@@ -72,7 +72,7 @@ resource "kubernetes_manifest" "argocd_repo_credential" {
       refreshInterval = "1h"
 
       secretStoreRef = {
-        name = "onepassword"
+        name = "vault"
         kind = "ClusterSecretStore"
       }
 
@@ -92,19 +92,19 @@ resource "kubernetes_manifest" "argocd_repo_credential" {
       data = [
         {
           secretKey = "type"
-          remoteRef = { key = "garden-ai-repo/type" }
+          remoteRef = { key = "homelab/argocd/garden-ai-repo", property = "type" }
         },
         {
           secretKey = "url"
-          remoteRef = { key = "garden-ai-repo/url" }
+          remoteRef = { key = "homelab/argocd/garden-ai-repo", property = "url" }
         },
         {
           secretKey = "username"
-          remoteRef = { key = "garden-ai-repo/username" }
+          remoteRef = { key = "homelab/argocd/garden-ai-repo", property = "username" }
         },
         {
           secretKey = "password"
-          remoteRef = { key = "garden-ai-repo/password" }
+          remoteRef = { key = "homelab/argocd/garden-ai-repo", property = "password" }
         },
       ]
     }
