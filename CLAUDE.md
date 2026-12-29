@@ -52,7 +52,8 @@ Pi (capture + key) ──▶ NAS landing zone ──▶ k3s (MinIO + analyzer)
 
 - Image key `YYYY/MM/DD/HHMMSS.jpg` (UTC) is set at capture time on the Pi, survives the hop through the NAS into MinIO/GCS.
 - Pi writes to a NAS landing zone (e.g. NFS or SMB share on the Synology DS218+). A k3s-side ingest process moves images from the landing zone into MinIO `garden-images`.
-- **Decided**: NAS is a transient staging buffer; MinIO is authoritative. Landing zone is cleared after ingest.
+- **Decided**: NAS is a transient staging buffer; MinIO is authoritative. The ingest job copies each file, checks its size in MinIO, then deletes it from the landing zone. It never deletes from the bucket, so never use `mc mirror --remove` here: that deletes bucket objects missing from the landing zone.
+- MinIO and `mc` images come from the NAS registry (`minio/minio`, `minio/mc`). MinIO withdrew its public images and archived the project, so these get no security updates; plan a replacement.
 
 ### k3s home lab
 

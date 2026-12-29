@@ -97,4 +97,4 @@ Pi (capture + key) ──▶ NAS landing zone (NFS) ──▶ k3s CronJob ──
 - Image key convention `YYYY/MM/DD/HHMMSS.jpg` (UTC) is set at capture time on the Pi
 - Key survives the hop through the NAS into MinIO and GCS for clean cross-tier joins
 - NAS is a transient staging buffer; MinIO is authoritative
-- Landing zone is cleared after ingest
+- Each file is deleted from the landing zone once its copy in MinIO is verified; ingest never deletes from the bucket

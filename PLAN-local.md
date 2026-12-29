@@ -351,7 +351,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: minio
-          image: minio/minio:latest
+          image: 192.168.1.10:5050/minio/minio:RELEASE.2025-09-07T16-13-09Z
           args: ["server", "/data", "--console-address", ":9001"]
           ports:
             - containerPort: 9000
@@ -707,7 +707,7 @@ Configure the webhook target either:
 
 A k3s-side ingest process watches the NAS landing zone and moves images into MinIO `garden-images`:
 
-- Option A: **CronJob** in k3s that periodically syncs the landing zone to MinIO (e.g. `mc mirror`), then deletes the source files.
+- Option A: **CronJob** in k3s that periodically copies the landing zone to MinIO, verifies each copy, then deletes the source files. Do not use `mc mirror --remove`: it deletes from MinIO, not from the landing zone.
 - Option B: **Inotify/polling sidecar** that watches the NFS mount and uploads to MinIO on arrival.
 - Option A is simpler and sufficient given capture intervals (every few minutes at most).
 
