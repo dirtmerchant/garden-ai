@@ -26,7 +26,7 @@ The boundary is the design, not a hedge. Each tier does the work it's best suite
 ## How it works
 
 1. **Capture**: A Raspberry Pi takes a photo on a cron schedule, writes it to a NAS landing zone over NFS.
-2. **Ingest**: A k3s CronJob mirrors the landing zone into MinIO (`garden-images` bucket), preserving the `YYYY/MM/DD/HHMMSS.jpg` key.
+2. **Ingest**: A k3s CronJob moves photos from the landing zone into MinIO (`garden-images` bucket), deleting each one only after its copy is verified, preserving the `YYYY/MM/DD/HHMMSS.jpg` key.
 3. **Analyze**: MinIO bucket notifications trigger the analyzer service, which computes a green-pixel health ratio and writes the result to Postgres.
 4. **Sync**: Every metric row is pushed to BigQuery. Images matching the sampling policy (daily solar-noon capture + significant ratio changes) are copied to GCS.
 5. **Dashboard**: Grafana on the local cluster shows real-time health trends. Looker Studio on BigQuery provides long-horizon analytics.

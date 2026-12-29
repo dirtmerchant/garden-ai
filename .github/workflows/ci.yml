@@ -35,6 +35,33 @@ jobs:
       - run: pip install -r requirements.txt pytest
       - run: python -m pytest tests/ -v
 
+  ingest:
+    name: Ingest job
+    runs-on: ubuntu-latest
+    env:
+      MINIO_URL: http://127.0.0.1:9000
+      MINIO_ROOT_USER: test-user
+      MINIO_ROOT_PASSWORD: test-password
+    steps:
+      - uses: actions/checkout@v4
+      # Community builds, for this test only: MinIO's own images are no longer
+      # public, and CI cannot reach the NAS registry that production uses
+      - run: |
+          docker run -d -p 9000:9000 -e MINIO_ROOT_USER -e MINIO_ROOT_PASSWORD \
+            pgsty/minio:RELEASE.2026-08-04T00-00-00Z server /data
+          id=$(docker create pgsty/mc:RELEASE.2026-12-26T00-00-00Z)
+          docker cp -L "$id:$(docker inspect -f '{{index .Config.Entrypoint 0}}' "$id" | sed 's|^mc$|/usr/bin/mc|')" "$RUNNER_TEMP/mc"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          curl --retry 20 --retry-delay 1 --retry-all-errors -fsS "$MINIO_URL/minio/health/ready"
+      - run: |
+          python3 -c "
+          import yaml
+          docs = yaml.safe_load_all(open('local/manifests/ingest-cronjob.yaml'))
+          job = next(d for d in docs if d['kind'] == 'CronJob')
+          pod = job['spec']['jobTemplate']['spec']['template']['spec']
+          print(pod['containers'][0]['command'][2])" > "$RUNNER_TEMP/ingest.sh"
+      - run: bash local/tests/test_ingest.sh "$RUNNER_TEMP/ingest.sh"
+
   terraform:
     name: Terraform (${{ matrix.dir }})
     runs-on: ubuntu-latest

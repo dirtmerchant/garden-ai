@@ -41,7 +41,8 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: mc
-              image: minio/mc:RELEASE.2025-05-21T01-59-54Z
+              # Kept in the NAS registry: MinIO withdrew its public images and archived the project
+              image: 192.168.1.10:5050/minio/mc:RELEASE.2025-05-21T01-59-54Z@sha256:5e7c8150b610604f5cb47ff5f1de2a8e28b302795db751826f51ea488382b3d4
               securityContext:
                 allowPrivilegeEscalation: false
                 capabilities:
@@ -60,19 +61,40 @@ spec:
                       name: minio-secret
                       key: root-password
               command:
-                - /bin/sh
+                - bash
                 - -c
+                # Move each photo from the landing zone into MinIO: copy it, check the
+                # stored size, then delete the landing file. Nothing here deletes from
+                # the bucket. Tested by local/tests/test_ingest.sh.
                 - |
-                  set -e
-                  mc alias set local http://minio.garden.svc.cluster.local:9000 "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD"
+                  set -euo pipefail
+                  shopt -s globstar nullglob
+                  landing=${LANDING:-/landing}
+                  bucket=local/${BUCKET:-garden-images}
+                  mc alias set local "${MINIO_URL:-http://minio.garden.svc.cluster.local:9000}" \
+                    "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" >/dev/null
 
-                  # Mirror landing zone into MinIO, preserving the YYYY/MM/DD/HHMMSS.jpg key structure.
-                  # --remove copies then deletes source files (landing zone is transient).
-                  # --overwrite avoids errors if a key somehow already exists.
-                  mc mirror --remove --overwrite /landing/ local/garden-images/ 2>&1 || true
+                  moved=0 failed=0
+                  for file in "$landing"/**/*.jpg; do
+                    key=${file#"$landing"/}
+                    # Synology keeps thumbnails in @eaDir folders
+                    case "/$key" in */@eaDir/*) continue ;; esac
+                    # Leave files the Pi may still be writing for the next run
+                    (( $(date +%s) - $(stat -c %Y "$file") >= 60 )) || continue
 
-                  # Count for logging; exit 0 even if empty.
-                  echo "ingest complete"
+                    size=$(stat -c %s "$file")
+                    if mc cp --quiet "$file" "$bucket/$key" >/dev/null &&
+                      info=$(mc stat --json "$bucket/$key") &&
+                      [[ $info =~ \"size\":\ *([0-9]+) ]] && [[ ${BASH_REMATCH[1]} == "$size" ]]; then
+                      rm -- "$file"
+                      moved=$((moved + 1))
+                    else
+                      echo "failed, kept in landing zone: $key" >&2
+                      failed=$((failed + 1))
+                    fi
+                  done
+                  echo "ingest: moved $moved, failed $failed"
+                  (( failed == 0 ))
               volumeMounts:
                 - name: landing
                   mountPath: /landing
